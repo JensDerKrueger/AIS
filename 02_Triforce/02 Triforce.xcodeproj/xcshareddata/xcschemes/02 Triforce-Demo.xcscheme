@@ -15,8 +15,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "A231F0FE25EAF61A00CBFC23"
-               BuildableName = "Triforce-Demo"
-               BlueprintName = "Triforce-Demo"
+               BuildableName = "02 Triforce"
+               BlueprintName = "02 Triforce"
                ReferencedContainer = "container:02 Triforce.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -45,8 +45,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A231F0FE25EAF61A00CBFC23"
-            BuildableName = "Triforce-Demo"
-            BlueprintName = "Triforce-Demo"
+            BuildableName = "02 Triforce"
+            BlueprintName = "02 Triforce"
             ReferencedContainer = "container:02 Triforce.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -62,8 +62,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A231F0FE25EAF61A00CBFC23"
-            BuildableName = "Triforce-Demo"
-            BlueprintName = "Triforce-Demo"
+            BuildableName = "02 Triforce"
+            BlueprintName = "02 Triforce"
             ReferencedContainer = "container:02 Triforce.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

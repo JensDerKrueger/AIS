@@ -16,8 +16,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "A231F0FE25EAF61A00CBFC23"
-               BuildableName = "HelloGL-Demo"
-               BlueprintName = "HelloGL-Demo"
+               BuildableName = "01 HelloGL"
+               BlueprintName = "01 HelloGL"
                ReferencedContainer = "container:01 HelloGL.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -46,8 +46,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A231F0FE25EAF61A00CBFC23"
-            BuildableName = "HelloGL-Demo"
-            BlueprintName = "HelloGL-Demo"
+            BuildableName = "01 HelloGL"
+            BlueprintName = "01 HelloGL"
             ReferencedContainer = "container:01 HelloGL.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -63,8 +63,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A231F0FE25EAF61A00CBFC23"
-            BuildableName = "HelloGL-Demo"
-            BlueprintName = "HelloGL-Demo"
+            BuildableName = "01 HelloGL"
+            BlueprintName = "01 HelloGL"
             ReferencedContainer = "container:01 HelloGL.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

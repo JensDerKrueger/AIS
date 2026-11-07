@@ -38,8 +38,11 @@ Assignment
 LatexUtils
 
 # Local exercise web exports / solution helpers
-*/html/
-*/web/
+html/
+web/
+Reference/
+solution/
+solutions/
 snippet.js
 solution.css
 
@@ -90,3 +93,24 @@ playground.xcworkspace
 *.local
 *.env
 *.env.*
+
+# Visual Studio generated files
+*.vcxproj.user
+**/VS/bin/
+**/VS/tmp/
+**/VS/x64/
+**/VS/*/x64/
+**/x64/Debug/
+**/x64/Release/
+**/VS/Debug/
+**/VS/Release/
+**/VS/Win32/
+**/VS/x86/
+
+# Runtime assets copied into Visual Studio working directories by build steps
+[0-9][0-9]_*/VS/*.vert
+[0-9][0-9]_*/VS/*.frag
+[0-9][0-9]_*/VS/*.png
+[0-9][0-9]_*/VS/*.jpg
+[0-9][0-9]_*/VS/*.jpeg
+[0-9][0-9]_*/VS/*.bmp

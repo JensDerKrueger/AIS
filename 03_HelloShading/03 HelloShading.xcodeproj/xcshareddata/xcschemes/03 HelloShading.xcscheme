@@ -16,8 +16,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "A231F0FE25EAF61A00CBFC23"
-               BuildableName = "HelloShading"
-               BlueprintName = "HelloShading"
+               BuildableName = "03 HelloShading"
+               BlueprintName = "03 HelloShading"
                ReferencedContainer = "container:03 HelloShading.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -46,8 +46,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A231F0FE25EAF61A00CBFC23"
-            BuildableName = "HelloShading"
-            BlueprintName = "HelloShading"
+            BuildableName = "03 HelloShading"
+            BlueprintName = "03 HelloShading"
             ReferencedContainer = "container:03 HelloShading.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -63,8 +63,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A231F0FE25EAF61A00CBFC23"
-            BuildableName = "HelloShading"
-            BlueprintName = "HelloShading"
+            BuildableName = "03 HelloShading"
+            BlueprintName = "03 HelloShading"
             ReferencedContainer = "container:03 HelloShading.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

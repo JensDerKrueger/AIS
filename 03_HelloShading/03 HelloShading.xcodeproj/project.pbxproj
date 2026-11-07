@@ -64,7 +64,7 @@
 		56F619432F3A9B6500FAD236 /* light.vert */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.glsl; name = light.vert; path = Shader/light.vert; sourceTree = "<group>"; };
 		56F619442F3A9B6500FAD236 /* phong.frag */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.glsl; name = phong.frag; path = Shader/phong.frag; sourceTree = "<group>"; };
 		56F619452F3A9B6500FAD236 /* phong.vert */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.glsl; name = phong.vert; path = Shader/phong.vert; sourceTree = "<group>"; };
-		A231F0FF25EAF61A00CBFC23 /* HelloShading */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = HelloShading; sourceTree = BUILT_PRODUCTS_DIR; };
+		A231F0FF25EAF61A00CBFC23 /* 03 HelloShading */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = "03 HelloShading"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -107,7 +107,7 @@
 		A231F10025EAF61A00CBFC23 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				A231F0FF25EAF61A00CBFC23 /* HelloShading */,
+				A231F0FF25EAF61A00CBFC23 /* 03 HelloShading */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -115,9 +115,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		A231F0FE25EAF61A00CBFC23 /* HelloShading */ = {
+		A231F0FE25EAF61A00CBFC23 /* 03 HelloShading */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A231F10625EAF61A00CBFC23 /* Build configuration list for PBXNativeTarget "HelloShading" */;
+			buildConfigurationList = A231F10625EAF61A00CBFC23 /* Build configuration list for PBXNativeTarget "03 HelloShading" */;
 			buildPhases = (
 				A231F0FB25EAF61A00CBFC23 /* Sources */,
 				A231F0FC25EAF61A00CBFC23 /* Frameworks */,
@@ -128,9 +128,9 @@
 			);
 			dependencies = (
 			);
-			name = HelloShading;
-			productName = "HelloGL-Demo";
-			productReference = A231F0FF25EAF61A00CBFC23 /* HelloShading */;
+			name = "03 HelloShading";
+			productName = "03 HelloShading";
+			productReference = A231F0FF25EAF61A00CBFC23 /* 03 HelloShading */;
 			productType = "com.apple.product-type.tool";
 		};
 /* End PBXNativeTarget section */
@@ -160,7 +160,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				A231F0FE25EAF61A00CBFC23 /* HelloShading */,
+				A231F0FE25EAF61A00CBFC23 /* 03 HelloShading */,
 			);
 		};
 /* End PBXProject section */
@@ -385,6 +385,7 @@
 					/usr/local/lib,
 					/opt/homebrew/lib,
 				);
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				OTHER_LDFLAGS = (
 					"-lglfw",
 					"-lGLEW",
@@ -413,6 +414,7 @@
 					/usr/local/lib,
 					/opt/homebrew/lib,
 				);
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				OTHER_LDFLAGS = (
 					"-lglfw",
 					"-lGLEW",
@@ -437,7 +439,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A231F10625EAF61A00CBFC23 /* Build configuration list for PBXNativeTarget "HelloShading" */ = {
+		A231F10625EAF61A00CBFC23 /* Build configuration list for PBXNativeTarget "03 HelloShading" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A231F10725EAF61A00CBFC23 /* Debug */,

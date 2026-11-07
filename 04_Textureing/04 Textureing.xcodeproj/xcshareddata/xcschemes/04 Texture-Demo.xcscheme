@@ -16,8 +16,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "A231F0FE25EAF61A00CBFC23"
-               BuildableName = "Texture-Demo"
-               BlueprintName = "Texture-Demo"
+               BuildableName = "04 Textureing"
+               BlueprintName = "04 Textureing"
                ReferencedContainer = "container:04 Textureing.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -46,8 +46,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A231F0FE25EAF61A00CBFC23"
-            BuildableName = "Texture-Demo"
-            BlueprintName = "Texture-Demo"
+            BuildableName = "04 Textureing"
+            BlueprintName = "04 Textureing"
             ReferencedContainer = "container:04 Textureing.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -63,8 +63,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A231F0FE25EAF61A00CBFC23"
-            BuildableName = "Texture-Demo"
-            BlueprintName = "Texture-Demo"
+            BuildableName = "04 Textureing"
+            BlueprintName = "04 Textureing"
             ReferencedContainer = "container:04 Textureing.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

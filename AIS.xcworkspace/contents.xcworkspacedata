@@ -17,10 +17,22 @@
       location = "container:05_Shadows/05 Shadows.xcodeproj">
    </FileRef>
    <FileRef
-      location = "container:06_DeferredShadows/06 DeferredShadows.xcodeproj">
+      location = "container:06_Reflections/06 Reflections.xcodeproj">
    </FileRef>
    <FileRef
-      location = "container:07_Reflections/07 Reflections.xcodeproj">
+      location = "container:07_FrustumCulling/07 FrustumCulling.xcodeproj">
+   </FileRef>
+   <FileRef
+      location = "container:08_OcclusionCulling/08 OcclusionCulling.xcodeproj">
+   </FileRef>
+   <FileRef
+      location = "container:09_Overdraw/09 Overdraw.xcodeproj">
+   </FileRef>
+   <FileRef
+      location = "container:10_DeferredShading/10 DeferredShading.xcodeproj">
+   </FileRef>
+   <FileRef
+      location = "container:11_DeferredShadows/11 DeferredShadows.xcodeproj">
    </FileRef>
    <FileRef
       location = "group:Utils/Utils.xcodeproj">

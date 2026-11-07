@@ -70,7 +70,7 @@
 		56F619682F3A9F1B00FAD236 /* Stones_Normals.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = Stones_Normals.png; path = Datasets/Stones_Normals.png; sourceTree = "<group>"; };
 		56F619692F3A9F1B00FAD236 /* Stones_Specular.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = Stones_Specular.png; path = Datasets/Stones_Specular.png; sourceTree = "<group>"; };
 		56F6196A2F3A9F1B00FAD236 /* teapot_normals.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = teapot_normals.png; path = Datasets/teapot_normals.png; sourceTree = "<group>"; };
-		A231F0FF25EAF61A00CBFC23 /* Shadows */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = Shadows; sourceTree = BUILT_PRODUCTS_DIR; };
+		A231F0FF25EAF61A00CBFC23 /* 05 Shadows */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = "05 Shadows"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -117,7 +117,7 @@
 		A231F10025EAF61A00CBFC23 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				A231F0FF25EAF61A00CBFC23 /* Shadows */,
+				A231F0FF25EAF61A00CBFC23 /* 05 Shadows */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -125,9 +125,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		A231F0FE25EAF61A00CBFC23 /* Shadows */ = {
+		A231F0FE25EAF61A00CBFC23 /* 05 Shadows */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A231F10625EAF61A00CBFC23 /* Build configuration list for PBXNativeTarget "Shadows" */;
+			buildConfigurationList = A231F10625EAF61A00CBFC23 /* Build configuration list for PBXNativeTarget "05 Shadows" */;
 			buildPhases = (
 				A231F0FB25EAF61A00CBFC23 /* Sources */,
 				A231F0FC25EAF61A00CBFC23 /* Frameworks */,
@@ -138,9 +138,9 @@
 			);
 			dependencies = (
 			);
-			name = Shadows;
-			productName = "HelloGL-Demo";
-			productReference = A231F0FF25EAF61A00CBFC23 /* Shadows */;
+			name = "05 Shadows";
+			productName = "05 Shadows";
+			productReference = A231F0FF25EAF61A00CBFC23 /* 05 Shadows */;
 			productType = "com.apple.product-type.tool";
 		};
 /* End PBXNativeTarget section */
@@ -170,7 +170,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				A231F0FE25EAF61A00CBFC23 /* Shadows */,
+				A231F0FE25EAF61A00CBFC23 /* 05 Shadows */,
 			);
 		};
 /* End PBXProject section */
@@ -395,6 +395,7 @@
 					/usr/local/lib,
 					/opt/homebrew/lib,
 				);
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				OTHER_LDFLAGS = (
 					"-lglfw",
 					"-lGLEW",
@@ -423,6 +424,7 @@
 					/usr/local/lib,
 					/opt/homebrew/lib,
 				);
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				OTHER_LDFLAGS = (
 					"-lglfw",
 					"-lGLEW",
@@ -447,7 +449,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A231F10625EAF61A00CBFC23 /* Build configuration list for PBXNativeTarget "Shadows" */ = {
+		A231F10625EAF61A00CBFC23 /* Build configuration list for PBXNativeTarget "05 Shadows" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A231F10725EAF61A00CBFC23 /* Debug */,

@@ -16,8 +16,8 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "A231F0FE25EAF61A00CBFC23"
-               BuildableName = "Shadows"
-               BlueprintName = "Shadows"
+               BuildableName = "05 Shadows"
+               BlueprintName = "05 Shadows"
                ReferencedContainer = "container:05 Shadows.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -46,8 +46,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A231F0FE25EAF61A00CBFC23"
-            BuildableName = "Shadows"
-            BlueprintName = "Shadows"
+            BuildableName = "05 Shadows"
+            BlueprintName = "05 Shadows"
             ReferencedContainer = "container:05 Shadows.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -63,8 +63,8 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A231F0FE25EAF61A00CBFC23"
-            BuildableName = "Shadows"
-            BlueprintName = "Shadows"
+            BuildableName = "05 Shadows"
+            BlueprintName = "05 Shadows"
             ReferencedContainer = "container:05 Shadows.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

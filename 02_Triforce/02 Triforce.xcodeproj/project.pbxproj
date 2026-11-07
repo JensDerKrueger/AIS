@@ -32,7 +32,7 @@
 		5677394C25FB7BF000AB2341 /* main.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = main.cpp; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.cpp; };
 		56F619B32F3AA65500FAD236 /* fragmentShader.frag */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.glsl; name = fragmentShader.frag; path = Shader/fragmentShader.frag; sourceTree = "<group>"; };
 		56F619B42F3AA65500FAD236 /* vertexShader.vert */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.glsl; name = vertexShader.vert; path = Shader/vertexShader.vert; sourceTree = "<group>"; };
-		A231F0FF25EAF61A00CBFC23 /* Triforce-Demo */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = "Triforce-Demo"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A231F0FF25EAF61A00CBFC23 /* 02 Triforce */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = "02 Triforce"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -69,7 +69,7 @@
 		A231F10025EAF61A00CBFC23 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				A231F0FF25EAF61A00CBFC23 /* Triforce-Demo */,
+				A231F0FF25EAF61A00CBFC23 /* 02 Triforce */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -77,9 +77,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		A231F0FE25EAF61A00CBFC23 /* Triforce-Demo */ = {
+		A231F0FE25EAF61A00CBFC23 /* 02 Triforce */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A231F10625EAF61A00CBFC23 /* Build configuration list for PBXNativeTarget "Triforce-Demo" */;
+			buildConfigurationList = A231F10625EAF61A00CBFC23 /* Build configuration list for PBXNativeTarget "02 Triforce" */;
 			buildPhases = (
 				A231F0FB25EAF61A00CBFC23 /* Sources */,
 				A231F0FC25EAF61A00CBFC23 /* Frameworks */,
@@ -89,9 +89,9 @@
 			);
 			dependencies = (
 			);
-			name = "Triforce-Demo";
-			productName = "HelloGL-Demo";
-			productReference = A231F0FF25EAF61A00CBFC23 /* Triforce-Demo */;
+			name = "02 Triforce";
+			productName = "02 Triforce";
+			productReference = A231F0FF25EAF61A00CBFC23 /* 02 Triforce */;
 			productType = "com.apple.product-type.tool";
 		};
 /* End PBXNativeTarget section */
@@ -121,7 +121,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				A231F0FE25EAF61A00CBFC23 /* Triforce-Demo */,
+				A231F0FE25EAF61A00CBFC23 /* 02 Triforce */,
 			);
 		};
 /* End PBXProject section */
@@ -346,6 +346,7 @@
 					/usr/local/lib,
 					/opt/homebrew/lib,
 				);
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				OTHER_LDFLAGS = (
 					"-lglfw",
 					"-lGLEW",
@@ -374,6 +375,7 @@
 					/usr/local/lib,
 					/opt/homebrew/lib,
 				);
+				MACOSX_DEPLOYMENT_TARGET = "$(RECOMMENDED_MACOSX_DEPLOYMENT_TARGET)";
 				OTHER_LDFLAGS = (
 					"-lglfw",
 					"-lGLEW",
@@ -398,7 +400,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A231F10625EAF61A00CBFC23 /* Build configuration list for PBXNativeTarget "Triforce-Demo" */ = {
+		A231F10625EAF61A00CBFC23 /* Build configuration list for PBXNativeTarget "02 Triforce" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A231F10725EAF61A00CBFC23 /* Debug */,
