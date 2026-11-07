@@ -114,3 +114,6 @@ playground.xcworkspace
 [0-9][0-9]_*/VS/*.jpg
 [0-9][0-9]_*/VS/*.jpeg
 [0-9][0-9]_*/VS/*.bmp
+
+# Bundled Windows libraries are dependencies, not generated build products.
+!/VS/lib/x64/
