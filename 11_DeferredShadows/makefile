@@ -33,10 +33,12 @@ ASSETS_STAMP := $(OUTDIR)/.assets_copied
 # Emscripten/Web build output directory
 WEBOUTDIR := web
 WEBHTML := $(WEBOUTDIR)/Solution.js
+WEB_SRC := $(if $(wildcard html/solution/main.cpp),html/solution/main.cpp,main.cpp)
+WEB_SHADOW_SHADER := $(if $(wildcard html/solution/deferred.frag),html/solution/deferred.frag,Shader/deferred.frag)
 
 # For Emscripten, preload every file in Shader/ and Datasets/ but map them into
 # the virtual filesystem root so they appear next to the executable.
-EM_PRELOAD_ARGS := $(foreach f,$(ASSET_FILES),--preload-file $(f)@$(notdir $(f)))
+EM_PRELOAD_ARGS := $(foreach f,$(filter-out Shader/deferred.frag,$(ASSET_FILES)) $(WEB_SHADOW_SHADER),--preload-file $(f)@$(notdir $(f)))
 
 # Utils libraries
 UTILS_DIR    := ../Utils
@@ -64,7 +66,7 @@ EM_LINK_FLAGS := \
 EM_INCLUDES := -I. -I../Utils -D__EMSCRIPTEN__=1
 
 .PHONY: all release clean mrproper emscripten emscripten_release \
-        utils_emscripten utils_emscripten_release
+        utils_emscripten utils_emscripten_release emscripten_starter_release web-install
 
 all: $(TARGET_PATH)
 
@@ -95,7 +97,7 @@ $(TARGET_PATH): $(OBJ) $(UTILS_LIB) $(ASSETS_STAMP) | $(OUTDIR)
 	$(CC) $(INCLUDES) $(OBJ) $(UTILS_LIB) $(LFLAGS) $(LIBS) -o $@
 
 # ---- Native compile ----
-$(OBJDIR)/%.o: %.cpp | $(OBJDIR)
+$(OBJDIR)/%.o: %.cpp Teapot.h UnitPlane.h | $(OBJDIR)
 	$(CC) $(CFLAGS) $(INCLUDES) $< -o $@
 
 # ---- Cleaning ----
@@ -117,7 +119,7 @@ emscripten: utils_emscripten
 	@mkdir -p $(WEBOUTDIR)
 	@echo "EMCC $(WEBHTML)"
 	@$(EMSDK_ACTIVATE); \
-	$(EMCC) $(SRC) $(UTILS_EM_LIB) \
+	$(EMCC) $(WEB_SRC) $(UTILS_EM_LIB) \
 		$(EM_INCLUDES) \
 		$(EM_LINK_FLAGS) \
 		$(EM_CXXFLAGS) \
@@ -128,10 +130,16 @@ emscripten_release: utils_emscripten_release
 	@mkdir -p $(WEBOUTDIR)
 	@echo "EMCC $(WEBHTML)"
 	@$(EMSDK_ACTIVATE); \
-	$(EMCC) $(SRC) $(UTILS_EM_LIB) \
+	$(EMCC) $(WEB_SRC) $(UTILS_EM_LIB) \
 		$(EM_INCLUDES) \
 		$(EM_LINK_FLAGS) \
 		$(EM_CXXFLAGS) \
 		-O3 -DNDEBUG \
 		-o $(WEBHTML)
-		
+
+emscripten_starter_release:
+	$(MAKE) emscripten_release WEB_SRC=main.cpp WEB_SHADOW_SHADER=Shader/deferred.frag WEBOUTDIR=web/starter
+
+web-install: emscripten_release
+	mkdir -p html
+	cp $(WEBOUTDIR)/Solution.js $(WEBOUTDIR)/Solution.wasm $(WEBOUTDIR)/Solution.data html/

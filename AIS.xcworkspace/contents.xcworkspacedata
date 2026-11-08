@@ -35,6 +35,9 @@
       location = "container:11_DeferredShadows/11 DeferredShadows.xcodeproj">
    </FileRef>
    <FileRef
+      location = "container:12_DepthOfField/12 DepthOfField.xcodeproj">
+   </FileRef>
+   <FileRef
       location = "group:Utils/Utils.xcodeproj">
    </FileRef>
 </Workspace>

@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <ImageLoader.h>
 #include <GLApp.h>
 #include <Vec2.h>
@@ -31,17 +32,14 @@ public:
   GLTexture2D stonesNormals{GL_LINEAR, GL_LINEAR};
   GLTexture2D udeNormals{GL_LINEAR, GL_LINEAR};
 
-  GLTexture2D diffuseBuffer{GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE};
-  GLTexture2D specularBuffer{GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE};
-  GLTexture2D normalBuffer{GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE};
-  GLTexture2D positionBuffer{GL_NEAREST, GL_NEAREST, GL_CLAMP_TO_EDGE, GL_CLAMP_TO_EDGE};
-  GLDepthBuffer depthBuffer;
-  GLFramebuffer gBuffer;
-  Dimensions gBufferSize{0, 0};
+  GLTexture2D diffuseBuffer, specularBuffer, normalBuffer, positionBuffer;
+  GLDepthBuffer gbufferDepth;
+  GLFramebuffer gbuffer;
+  int width{800}, height{600};
 
-  GLProgram pGBuffer;
-  GLProgram pDeferred;
-  GLProgram pShadow;
+  GLProgram gbufferProgram;
+  GLProgram compositeProgram;
+  GLProgram shadowProgram;
 
   GLDepthTexture shadowMap{GL_LINEAR, GL_LINEAR};
   GLFramebuffer shadowFramebuffer;
@@ -63,7 +61,7 @@ public:
 
   GLArray fullscreenArray;
 
-  bool showDebugBuffers{false};
+  bool showGBuffer{false};
   bool leftMouseDown{false};
   bool rightMouseDown{false};
   bool controlDown{false};
@@ -81,20 +79,20 @@ public:
   Mat4 lightProjectionMatrix;
   Mat4 lightViewMatrix;
   Mat4 worldToShadowMatrix;
-  Mat4 viewToShadowMatrix;
   const Mat4 clipToTextureMatrix{
     0.5f, 0.0f, 0.0f, 0.5f,
     0.0f, 0.5f, 0.0f, 0.5f,
     0.0f, 0.0f, 0.5f, 0.5f,
     0.0f, 0.0f, 0.0f, 1.0f
   };
-  Vec4 lightPosition;
+  Vec3 lightPosition;
+  Vec3 cameraPosition;
 
   MyGLApp() :
   GLApp(800, 600, 1, "11 - Deferred Shadows"),
-  pGBuffer{GLProgram::createFromFile("gbuffer.vert", "gbuffer.frag", "", false, true)},
-  pDeferred{GLProgram::createFromFile("deferred.vert", "deferred.frag", "", false, true)},
-  pShadow{GLProgram::createFromString(shadowVertexShader, shadowFragmentShader, "", false, true)}
+  gbufferProgram{GLProgram::createFromFile("gbuffer.vert", "gbuffer.frag", "", false, true)},
+  compositeProgram{GLProgram::createFromFile("deferred.vert", "deferred.frag", "", false, true)},
+  shadowProgram{GLProgram::createFromString(shadowVertexShader, shadowFragmentShader, "", false, true)}
   {
     shadowMap.setEmpty(2048, 2048);
   }
@@ -136,37 +134,22 @@ public:
     viewMatrix = viewMatrix * Mat4::rotationZ(viewRotation[2]);
 
     lightModelMatrix = Mat4::rotationY(light.angle) * Mat4::translation(-80, 60, 80);
-    lightPosition = viewMatrix * lightModelMatrix * Vec4(0, 0, 0, 1);
+    lightPosition = lightModelMatrix * Vec3{0, 0, 0};
+    cameraPosition = Mat4::inverse(viewMatrix) * Vec3{0, 0, 0};
 
     // TODO Task 1:
     // Build the matrices used for shadow mapping. The shadow map is rendered
     // from the light position, so compute a light projection matrix and a
     // light view matrix. Then build worldToShadowMatrix by applying the
     // clip-to-texture transform after the light projection and light view
-    // matrices. Finally compute viewToShadowMatrix. The deferred shader reads
-    // positions from the G-buffer in view space, so it needs a matrix from
-    // current view space into shadow texture space.
+    // matrices. As in exercise 10, the G-buffer stores world-space positions,
+    // so no camera-space conversion is needed in the deferred shader.
   }
 
-  void ensureGBufferSize(const Dimensions dim) {
-    if (gBufferSize.width == dim.width && gBufferSize.height == dim.height) return;
-
-    diffuseBuffer.setEmpty(dim.width, dim.height, 4, GLDataType::FLOAT);
-    specularBuffer.setEmpty(dim.width, dim.height, 4, GLDataType::FLOAT);
-    normalBuffer.setEmpty(dim.width, dim.height, 4, GLDataType::FLOAT);
-    positionBuffer.setEmpty(dim.width, dim.height, 4, GLDataType::FLOAT);
-    depthBuffer.setSize(dim.width, dim.height);
-    gBufferSize = dim;
-  }
-
-  void setGBufferMatrices(const Mat4& modelMatrix) {
-    const Mat4 modelView = viewMatrix * modelMatrix;
-    const Mat4 modelViewProjection = projectionMatrix * modelView;
-    const Mat4 modelViewIT = Mat4::transpose(Mat4::inverse(modelView));
-
-    pGBuffer.setUniform("MVP", modelViewProjection);
-    pGBuffer.setUniform("MV", modelView);
-    pGBuffer.setUniform("MVit", modelViewIT);
+  void setGBufferMatrices(const Mat4& vp, const Mat4& modelMatrix) {
+    gbufferProgram.setUniform("VP", vp);
+    gbufferProgram.setUniform("modelMatrix", modelMatrix);
+    gbufferProgram.setUniform("normalMatrix", Mat4::transpose(Mat4::inverse(modelMatrix)));
   }
 
   void setGBufferMaterial(const Vec3& diffuse,
@@ -176,59 +159,60 @@ public:
                           const int useDiffuseTexture,
                           const int useSpecularTexture,
                           const int useNormalTexture) {
-    pGBuffer.setUniform("materialDiffuse", diffuse);
-    pGBuffer.setUniform("materialSpecular", specular);
-    pGBuffer.setUniform("shininess", shininess);
-    pGBuffer.setUniform("texCoordScale", texCoordScale);
-    pGBuffer.setUniform("useDiffuseTexture", useDiffuseTexture);
-    pGBuffer.setUniform("useSpecularTexture", useSpecularTexture);
-    pGBuffer.setUniform("useNormalTexture", useNormalTexture);
+    gbufferProgram.setUniform("materialDiffuse", diffuse);
+    gbufferProgram.setUniform("materialSpecular", specular);
+    gbufferProgram.setUniform("shininess", shininess);
+    gbufferProgram.setUniform("texCoordScale", texCoordScale);
+    gbufferProgram.setUniform("useDiffuseTexture", useDiffuseTexture);
+    gbufferProgram.setUniform("useSpecularTexture", useSpecularTexture);
+    gbufferProgram.setUniform("useNormalTexture", useNormalTexture);
   }
 
-  void renderSceneToGBuffer() {
-    pGBuffer.enable();
+  void renderScene(const Mat4& vp) {
+    gbufferProgram.enable();
 
     Mat4 modelMatrix = Mat4::scaling(100, 100, 100);
-    setGBufferMatrices(modelMatrix);
+    setGBufferMatrices(vp, modelMatrix);
     setGBufferMaterial({1, 1, 1}, {1, 1, 1}, 50.0f, 8.0f, 1, 1, 1);
-    pGBuffer.setTexture("diffuseTexture", stonesDiffuse, 0);
-    pGBuffer.setTexture("specularTexture", stonesSpecular, 1);
-    pGBuffer.setTexture("normalTexture", stonesNormals, 2);
+    gbufferProgram.setTexture("diffuseTexture", stonesDiffuse, 0);
+    gbufferProgram.setTexture("specularTexture", stonesSpecular, 1);
+    gbufferProgram.setTexture("normalTexture", stonesNormals, 2);
     planeArray.bind();
     GL(glDrawArrays(GL_TRIANGLES, 0, sizeof(UnitPlane::vertices) / (3 * sizeof(UnitPlane::vertices[0]))));
 
     modelMatrix = {};
-    setGBufferMatrices(modelMatrix);
+    setGBufferMatrices(vp, modelMatrix);
     setGBufferMaterial({0.10f, 0.28f, 0.85f}, {1.0f, 1.0f, 1.0f}, 80.0f, 1.0f, 0, 0, 1);
-    pGBuffer.setTexture("normalTexture", udeNormals, 2);
+    gbufferProgram.setTexture("normalTexture", udeNormals, 2);
     teapotArray.bind();
     GL(glDrawElements(GL_TRIANGLES, sizeof(Teapot::indices) / sizeof(Teapot::indices[0]), GL_UNSIGNED_INT, (void*)0));
   }
 
   void renderSceneToShadowMap() {
-    pShadow.enable();
+    shadowProgram.enable();
 
     // TODO Task 2:
-    // Render the same scene as in renderSceneToGBuffer, but with pShadow.
+    // Render the same scene as in renderScene, but with shadowProgram.
     // This pass only writes depth into the shadow map. For each object, set
     // MVP = lightProjectionMatrix * lightViewMatrix * modelMatrix, bind the
     // corresponding vertex array, and draw it.
   }
 
-  void renderDeferredImage() {
+  void composite() {
     GL(glDisable(GL_DEPTH_TEST));
-    pDeferred.enable();
-    pDeferred.setUniform("showDebugBuffers", showDebugBuffers ? 1 : 0);
-    pDeferred.setUniform("lightPosition", lightPosition);
-    pDeferred.setTexture("diffuseBuffer", diffuseBuffer, 0);
-    pDeferred.setTexture("specularBuffer", specularBuffer, 1);
-    pDeferred.setTexture("normalBuffer", normalBuffer, 2);
-    pDeferred.setTexture("positionBuffer", positionBuffer, 3);
+    compositeProgram.enable();
+    compositeProgram.setTexture("diffuseBuffer", diffuseBuffer, 0);
+    compositeProgram.setTexture("specularBuffer", specularBuffer, 1);
+    compositeProgram.setTexture("normalBuffer", normalBuffer, 2);
+    compositeProgram.setTexture("positionBuffer", positionBuffer, 3);
+    compositeProgram.setUniform("showGBuffer", showGBuffer ? 1 : 0);
+    compositeProgram.setUniform("cameraPosition", cameraPosition);
+    compositeProgram.setUniform("lightPosition", lightPosition);
 
     // TODO Task 3:
-    // Pass viewToShadowMatrix to the deferred shader and bind shadowMap to an
-    // additional texture unit. The shader already receives the G-buffer
-    // textures above.
+    // Pass worldToShadowMatrix as worldToShadow to the deferred shader and
+    // bind shadowMap to an additional texture unit. The shader already
+    // receives the G-buffer textures above.
 
     fullscreenArray.bind();
     GL(glDrawArrays(GL_TRIANGLES, 0, 3));
@@ -238,8 +222,7 @@ public:
   virtual void draw() override {
     updateState();
 
-    const Dimensions dim = glEnv.getFramebufferSize();
-    ensureGBufferSize(dim);
+    const Mat4 vp = projectionMatrix * viewMatrix;
 
     // TODO Task 2:
     // First render the shadow map. Bind shadowFramebuffer with shadowMap,
@@ -247,71 +230,81 @@ public:
     // small polygon offset, render the scene from the light, disable polygon
     // offset again, and unbind the framebuffer.
 
-    gBuffer.bind(diffuseBuffer, specularBuffer, normalBuffer, positionBuffer, depthBuffer);
-    GL(glViewport(0, 0, GLsizei(dim.width), GLsizei(dim.height)));
-    GL(glClearColor(0.0f, 0.0f, 0.0f, 0.0f));
+    gbuffer.bind(diffuseBuffer, specularBuffer, normalBuffer, positionBuffer, gbufferDepth);
+    GL(glViewport(0, 0, width, height));
+    GL(glClearColor(0.025f, 0.035f, 0.05f, 0));
     GL(glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT));
-    renderSceneToGBuffer();
-    gBuffer.unbind2D();
+    renderScene(vp);
+    GL(glBindFramebuffer(GL_FRAMEBUFFER, 0));
 
-    GL(glViewport(0, 0, GLsizei(dim.width), GLsizei(dim.height)));
-    GL(glClearColor(0.0f, 0.0f, 0.0f, 1.0f));
+    GL(glViewport(0, 0, width, height));
+    GL(glClearColor(0.025f, 0.035f, 0.05f, 1));
     GL(glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT));
-    renderDeferredImage();
+    composite();
   }
 
-  virtual void resize(const Dimensions winDim, const Dimensions fbDim) override {
-    GLApp::resize(winDim, fbDim);
-    projectionMatrix = Mat4::perspective(60.0f, fbDim.aspect(), 0.1f, 10000.0f);
+  void resize(const Dimensions win, const Dimensions fb) override {
+    GLApp::resize(win,fb);
+    width=std::max(1,int(fb.width)); height=std::max(1,int(fb.height));
+    // All four render targets start with identical formats and dimensions.
+    diffuseBuffer.setEmpty(width,height,4,GLDataType::HALF);
+    specularBuffer.setEmpty(width,height,4,GLDataType::HALF);
+    normalBuffer.setEmpty(width,height,4,GLDataType::HALF);
+    positionBuffer.setEmpty(width,height,4,GLDataType::HALF);
+    gbufferDepth.setSize(width,height);
+    gbuffer.bind(diffuseBuffer,specularBuffer,normalBuffer,positionBuffer,gbufferDepth);
+    if (!gbuffer.checkBinding()) throw GLException{"Four floating-point G-buffer attachments are not supported"};
+    GL(glBindFramebuffer(GL_FRAMEBUFFER,0));
+    projectionMatrix = Mat4::perspective(60.0f, float(width)/float(height), 0.1f, 10000.0f);
   }
 
   void setupGeometry() {
     planePosBuffer.setData(UnitPlane::vertices,
                            sizeof(UnitPlane::vertices) / sizeof(UnitPlane::vertices[0]),
                            3, GL_STATIC_DRAW);
-    planeArray.connectVertexAttrib(planePosBuffer, pGBuffer, "vertexPosition", 3);
+    planeArray.connectVertexAttrib(planePosBuffer, gbufferProgram, "vertexPosition", 3);
     // TODO Task 2:
-    // Connect the plane position buffer to pShadow as well. The depth-only
+    // Connect the plane position buffer to shadowProgram as well. The depth-only
     // shadow shader only needs vertex positions.
     planeNormalBuffer.setData(UnitPlane::normals,
                               sizeof(UnitPlane::normals) / sizeof(UnitPlane::normals[0]),
                               3, GL_STATIC_DRAW);
-    planeArray.connectVertexAttrib(planeNormalBuffer, pGBuffer, "vertexNormal", 3);
+    planeArray.connectVertexAttrib(planeNormalBuffer, gbufferProgram, "vertexNormal", 3);
     planeTangBuffer.setData(UnitPlane::tangents,
                             sizeof(UnitPlane::tangents) / sizeof(UnitPlane::tangents[0]),
                             3, GL_STATIC_DRAW);
-    planeArray.connectVertexAttrib(planeTangBuffer, pGBuffer, "vertexTangent", 3);
+    planeArray.connectVertexAttrib(planeTangBuffer, gbufferProgram, "vertexTangent", 3);
     planeBinBuffer.setData(UnitPlane::binormals,
                            sizeof(UnitPlane::binormals) / sizeof(UnitPlane::binormals[0]),
                            3, GL_STATIC_DRAW);
-    planeArray.connectVertexAttrib(planeBinBuffer, pGBuffer, "vertexBinormal", 3);
+    planeArray.connectVertexAttrib(planeBinBuffer, gbufferProgram, "vertexBinormal", 3);
     planeTexCoordBuffer.setData(UnitPlane::texCoords,
                                 sizeof(UnitPlane::texCoords) / sizeof(UnitPlane::texCoords[0]),
                                 2, GL_STATIC_DRAW);
-    planeArray.connectVertexAttrib(planeTexCoordBuffer, pGBuffer, "vertexTexCoords", 2);
+    planeArray.connectVertexAttrib(planeTexCoordBuffer, gbufferProgram, "vertexTexCoords", 2);
 
     teapotPosBuffer.setData(Teapot::vertices,
                             sizeof(Teapot::vertices) / sizeof(Teapot::vertices[0]),
                             3, GL_STATIC_DRAW);
-    teapotArray.connectVertexAttrib(teapotPosBuffer, pGBuffer, "vertexPosition", 3);
+    teapotArray.connectVertexAttrib(teapotPosBuffer, gbufferProgram, "vertexPosition", 3);
     // TODO Task 2:
-    // Connect the teapot position buffer to pShadow as well.
+    // Connect the teapot position buffer to shadowProgram as well.
     teapotNormalBuffer.setData(Teapot::normals,
                                sizeof(Teapot::normals) / sizeof(Teapot::normals[0]),
                                3, GL_STATIC_DRAW);
-    teapotArray.connectVertexAttrib(teapotNormalBuffer, pGBuffer, "vertexNormal", 3);
+    teapotArray.connectVertexAttrib(teapotNormalBuffer, gbufferProgram, "vertexNormal", 3);
     teapotTangBuffer.setData(Teapot::tangents,
                              sizeof(Teapot::tangents) / sizeof(Teapot::tangents[0]),
                              3, GL_STATIC_DRAW);
-    teapotArray.connectVertexAttrib(teapotTangBuffer, pGBuffer, "vertexTangent", 3);
+    teapotArray.connectVertexAttrib(teapotTangBuffer, gbufferProgram, "vertexTangent", 3);
     teapotBinBuffer.setData(Teapot::binormals,
                             sizeof(Teapot::binormals) / sizeof(Teapot::binormals[0]),
                             3, GL_STATIC_DRAW);
-    teapotArray.connectVertexAttrib(teapotBinBuffer, pGBuffer, "vertexBinormal", 3);
+    teapotArray.connectVertexAttrib(teapotBinBuffer, gbufferProgram, "vertexBinormal", 3);
     teapotTexCoordBuffer.setData(Teapot::texCoords,
                                  sizeof(Teapot::texCoords) / sizeof(Teapot::texCoords[0]),
                                  3, GL_STATIC_DRAW);
-    teapotArray.connectVertexAttrib(teapotTexCoordBuffer, pGBuffer, "vertexTexCoords", 3);
+    teapotArray.connectVertexAttrib(teapotTexCoordBuffer, gbufferProgram, "vertexTexCoords", 3);
     teapotIndexBuffer.setData(Teapot::indices, sizeof(Teapot::indices) / sizeof(Teapot::indices[0]));
   }
 
@@ -326,14 +319,14 @@ public:
         case GLENV_KEY_SPACE:
           setAnimation(!getAnimation());
           break;
-        case GLENV_KEY_D:
-          showDebugBuffers = !showDebugBuffers;
+        case GLENV_KEY_G:
+          showGBuffer = !showGBuffer;
           break;
         case GLENV_KEY_R:
           resetAnimation();
           viewPosition = Vec3{0, 0, 100};
           viewRotation = Vec3{-45, 0, 0};
-          showDebugBuffers = false;
+          showGBuffer = false;
           break;
       }
     }
