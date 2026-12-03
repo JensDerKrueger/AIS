@@ -92,7 +92,7 @@ $(TARGET_PATH): $(OBJ) $(UTILS_LIB) $(ASSETS_STAMP) | $(OUTDIR)
 	$(CC) $(INCLUDES) $(OBJ) $(UTILS_LIB) $(LFLAGS) $(LIBS) -o $@
 
 # ---- Native compile ----
-$(OBJDIR)/%.o: %.cpp | $(OBJDIR)
+$(OBJDIR)/%.o: %.cpp Teapot.h | $(OBJDIR)
 	$(CC) $(CFLAGS) $(INCLUDES) $< -o $@
 
 # ---- Cleaning ----

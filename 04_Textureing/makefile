@@ -31,7 +31,7 @@ ASSETS_STAMP := $(OUTDIR)/.assets_copied
 
 # Emscripten/Web build output directory
 WEBOUTDIR := web
-WEBHTML := $(WEBOUTDIR)/Solution.js
+WEBHTML := $(WEBOUTDIR)/solution.js
 
 # For Emscripten, preload every file in Shader/ and Datasets/ but map them into
 # the virtual filesystem root so they appear next to the executable.
@@ -92,7 +92,7 @@ $(TARGET_PATH): $(OBJ) $(UTILS_LIB) $(ASSETS_STAMP) | $(OUTDIR)
 	$(CC) $(INCLUDES) $(OBJ) $(UTILS_LIB) $(LFLAGS) $(LIBS) -o $@
 
 # ---- Native compile ----
-$(OBJDIR)/%.o: %.cpp | $(OBJDIR)
+$(OBJDIR)/%.o: %.cpp Teapot.h | $(OBJDIR)
 	$(CC) $(CFLAGS) $(INCLUDES) $< -o $@
 
 # ---- Cleaning ----

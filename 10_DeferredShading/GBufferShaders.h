@@ -26,14 +26,11 @@ vec3 surfaceSpecular() {
   return vec3(0.6)*windowMask();
 }
 
-)" + cityLightingShader + R"(
 void main() {
-  // TODO Task 1: Store material and geometry attributes, not illumination.
-  vec4 shaded=vec4(illuminate(worldPosition,normalize(normal),surfaceMaterial(),surfaceSpecular(),24.0),1.0);
-  outDiffuse=shaded;
-  outSpecular=shaded;
-  outNormal=shaded;
-  outPosition=shaded;
+  outDiffuse=vec4(surfaceMaterial(),1.0);
+  outSpecular=vec4(surfaceSpecular(),24.0/128.0);
+  outNormal=vec4(normalize(normal)*0.5+0.5,1.0);
+  outPosition=vec4(worldPosition,1.0);
 })";
 
 static const std::string compositeVertexShader = R"(
@@ -53,17 +50,27 @@ uniform int showGBuffer;
 in vec2 texCoords;
 out vec4 fragColor;
 
+)" + cityLightingShader + R"(
+vec3 shadePixel() {
+  vec4 diffuse=texture(diffuseBuffer,texCoords);
+  if (diffuse.a==0.0) return vec3(0.025,0.035,0.05);
+  vec3 position=texture(positionBuffer,texCoords).xyz;
+  vec3 N=normalize(texture(normalBuffer,texCoords).rgb*2.0-1.0);
+  vec4 specular=texture(specularBuffer,texCoords);
+  return illuminate(position,N,diffuse.rgb,specular.rgb,max(1.0,specular.a*128.0));
+}
+
 vec3 inspectBuffers() {
   vec2 uv=fract(texCoords*2.0);
   bool right=texCoords.x>=0.5, top=texCoords.y>=0.5;
   if (!right && top) return texture(diffuseBuffer,uv).rgb;
   if (right && top) return texture(specularBuffer,uv).rgb;
   if (!right && !top) return texture(normalBuffer,uv).rgb;
-  return texture(positionBuffer,uv).rgb;
+  vec4 position=texture(positionBuffer,uv);
+  return position.a==0.0 ? vec3(0.0) : vec3(0.5)+position.xyz*0.003;
 }
 
 void main() {
-  // TODO Task 2: Read the G-buffer and evaluate illumination here.
-  vec3 result=showGBuffer!=0 ? inspectBuffers() : texture(diffuseBuffer,texCoords).rgb;
+  vec3 result=showGBuffer!=0 ? inspectBuffers() : shadePixel();
   fragColor=vec4(result,1.0);
 })";

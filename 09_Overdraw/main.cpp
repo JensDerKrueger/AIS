@@ -42,6 +42,8 @@ void main() {
     fragColor = vec4(floor(q / 256.0), mod(q, 256.0), 0.0, 255.0) / 255.0;
   } else if (renderMode == 2) {
     fragColor = vec4(color, 1.0);
+  } else if (renderMode == 3) {
+    fragColor = vec4(vec3(1.0 / 64.0), 1.0);
   } else {
     float light = 0.35 + 0.65 * max(dot(normal, normalize(vec3(0.4, 1.0, 0.3))), 0.0);
     vec3 material = color;
@@ -71,6 +73,7 @@ class CityApp : public GLApp {
   float yaw{0}, pitch{0};
   std::array<bool, 4> movementKeys{};
   bool culling{true}, showOverview{false}, dragging{false};
+  bool showOverdraw{false};
   double mouseX{0}, mouseY{0};
   std::chrono::steady_clock::time_point lastUpdate{std::chrono::steady_clock::now()};
   Mat4 view, projection;
@@ -283,12 +286,24 @@ public:
     if (culling) renderInitialDepth(vp);
     selectVisible(vp);
     GL(glViewport(0,0,width,height));
-    GL(glClearColor(0.15f,0.19f,0.23f,1));
+    if (showOverdraw) GL(glClearColor(0,0,0,1));
+    else GL(glClearColor(0.15f,0.19f,0.23f,1));
     GL(glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT));
     std::vector<float> scene;
     appendGround(scene);
     for (const Brick& brick : bricks) if (brick.visible) append(scene,brick.bounds,brick.color);
-    renderBricks(scene,vp,0);
+    if (showOverdraw) {
+      // Count submitted fragments, including hidden surfaces, without changing the HZB pass.
+      GL(glDisable(GL_DEPTH_TEST));
+      GL(glDepthMask(GL_FALSE));
+      GL(glEnable(GL_BLEND));
+      GL(glBlendEquation(GL_FUNC_ADD));
+      GL(glBlendFunc(GL_ONE,GL_ONE));
+      renderBricks(scene,vp,3);
+      GL(glDisable(GL_BLEND));
+      GL(glDepthMask(GL_TRUE));
+      GL(glEnable(GL_DEPTH_TEST));
+    } else renderBricks(scene,vp,0);
     if (showOverview) drawOverview();
   }
   void keyboard(int key,int,int action,int) override {
@@ -297,6 +312,7 @@ public:
     if (action!=GLENV_PRESS) return;
     if (key==GLENV_KEY_C) { culling=!culling; resetHistory(); }
     if (key==GLENV_KEY_O) showOverview=!showOverview;
+    if (key==GLENV_KEY_V) showOverdraw=!showOverdraw;
     if (key==GLENV_KEY_R) {
       cameraPosition={0,4,extent+8}; yaw=0; pitch=0; movementKeys.fill(false); resetHistory();
     }

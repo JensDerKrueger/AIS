@@ -98,7 +98,7 @@ class MyGLApp : public GLApp {
   virtual void init() override {
     setupTextures();
     setupGeometry();
-    GL(glDisable(GL_CULL_FACE)); // the teapot is not watertight
+    GL(glDisable(GL_CULL_FACE));
     GL(glEnable(GL_DEPTH_TEST));
     GL(glDepthFunc(GL_LESS));
     GL(glClearColor(0.0f, 0.0f, 0.0f, 1.0f));

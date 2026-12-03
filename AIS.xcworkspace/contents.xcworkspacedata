@@ -14,7 +14,10 @@
       location = "group:04_Textureing/04 Textureing.xcodeproj">
    </FileRef>
    <FileRef
-      location = "container:05_Shadows/05 Shadows.xcodeproj">
+      location = "container:05a_ShadowVolumes/05a ShadowVolumes.xcodeproj">
+   </FileRef>
+   <FileRef
+      location = "container:05b_ShadowMapping/05b ShadowMapping.xcodeproj">
    </FileRef>
    <FileRef
       location = "container:06_Reflections/06 Reflections.xcodeproj">
